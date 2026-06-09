@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shree Trading Concern – VAT & Inventory System (Nepal)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2333;
+    --border: #30363d;
+    --border2: #21262d;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --blue: #388bfd;
+    --blue-bg: #1f3a5f;
+    --green: #3fb950;
+    --green-bg: #1a3a26;
+    --amber: #d29922;
+    --amber-bg: #3d2f0a;
+    --red: #f85149;
+    --red-bg: #3d1111;
+    --purple: #a371f7;
+    --purple-bg: #2d1f5e;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; line-height: 1.5; min-height: 100vh; }
+
+  /* HEADER */
+  header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+  .header-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; }
+  .brand h1 { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: 0.5px; }
+  .brand p { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .header-badges { display: flex; gap: 8px; }
+  .badge { font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 4px 10px; border-radius: 4px; border: 1px solid var(--border); }
+  .badge-fy { background: var(--blue-bg); color: var(--blue); border-color: var(--blue); }
+  .badge-live { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+  .badge-live::before { content: "● "; }
+
+  /* NAV */
+  nav { display: flex; gap: 0; border-top: 1px solid var(--border2); overflow-x: auto; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  .nav-btn { padding: 10px 18px; font-size: 12px; font-weight: 500; color: var(--text2); background: none; border: none; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.15s; letter-spacing: 0.3px; }
+  .nav-btn:hover { color: var(--text); background: var(--surface2); }
+  .nav-btn.active { color: var(--blue); border-bottom-color: var(--blue); background: rgba(56,139,253,0.07); }
+
+  /* MAIN */
+  main { max-width: 1400px; margin: 0 auto; padding: 24px 20px; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* CARDS */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border2); display: flex; justify-content: space-between; align-items: center; }
+  .card-header h2 { font-size: 14px; font-weight: 600; color: var(--text); }
+  .card-body { padding: 20px; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .col-span-2 { grid-column: span 2; }
+  .master-grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; }
+
+  /* FORM CONTROLS */
+  label { display: block; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); margin-bottom: 5px; }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 5px;
+    color: var(--text); padding: 8px 10px; font-family: var(--sans); font-size: 12px;
+    transition: border-color 0.15s; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(56,139,253,0.15); }
+  input[readonly] { background: var(--surface2); color: var(--text2); cursor: default; }
+  .field-group { margin-bottom: 14px; }
+  .radio-group { display: flex; gap: 20px; margin-top: 4px; }
+  .radio-label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--text2); cursor: pointer; text-transform: none; letter-spacing: 0; }
+  input[type="radio"] { accent-color: var(--blue); cursor: pointer; }
+
+  /* BUTTONS */
+  .btn { padding: 8px 16px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-primary:hover { background: #58a6ff; }
+  .btn-success { background: var(--green); color: #0d1117; border-color: var(--green); }
+  .btn-success:hover { background: #56d364; }
+  .btn-ghost { background: var(--surface2); color: var(--text2); border-color: var(--border); }
+  .btn-ghost:hover { background: var(--border); color: var(--text); }
+  .btn-amber { background: var(--amber); color: #0d1117; }
+  .btn-amber:hover { background: #e3b341; }
+  .btn-danger { background: none; color: var(--red); border-color: var(--red); font-size: 11px; padding: 3px 8px; }
+  .btn-danger:hover { background: var(--red-bg); }
+  .btn-add-row { background: none; border: 1px dashed var(--border); color: var(--text3); border-radius: 5px; padding: 7px 14px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .btn-add-row:hover { border-color: var(--blue); color: var(--blue); }
+  .btn-full { width: 100%; justify-content: center; padding: 10px; font-size: 13px; letter-spacing: 0.5px; }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { background: var(--surface2); color: var(--text3); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th.right { text-align: right; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border2); color: var(--text2); vertical-align: middle; }
+  td.right { text-align: right; font-family: var(--mono); }
+  tr:hover td { background: var(--surface2); }
+  .empty-row td { text-align: center; color: var(--text3); font-style: italic; padding: 28px; }
+  .max-h-table { max-height: 340px; overflow-y: auto; display: block; }
+  .max-h-table table { display: table; }
+
+  /* ENTRY ROWS */
+  .entry-row td { padding: 5px 6px; background: var(--surface2); border-bottom: 1px solid var(--border2); }
+  .entry-row input, .entry-row select { background: var(--bg); font-size: 12px; padding: 6px 8px; }
+
+  /* KPI CARDS */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; position: relative; overflow: hidden; }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; border-radius: 8px 0 0 8px; }
+  .kpi-output::before { background: var(--green); }
+  .kpi-input::before { background: var(--blue); }
+  .kpi-net::before { background: var(--purple); }
+  .kpi-profit::before { background: var(--amber); }
+  .kpi-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); margin-bottom: 6px; }
+  .kpi-value { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--text); }
+  .kpi-sub { font-size: 10px; color: var(--text3); margin-top: 4px; }
+
+  /* BADGES */
+  .tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 3px; font-family: var(--mono); }
+  .tag-vat { background: var(--green-bg); color: var(--green); }
+  .tag-exempt { background: var(--surface2); color: var(--text3); border: 1px solid var(--border); }
+  .tag-local { background: var(--blue-bg); color: var(--blue); }
+  .tag-import { background: var(--amber-bg); color: var(--amber); }
+  .tag-expense { background: var(--purple-bg); color: var(--purple); }
+  .tag-retail { background: var(--green-bg); color: var(--green); }
+  .tag-wholesale { background: var(--blue-bg); color: var(--blue); }
+
+  /* TOTALS PANEL */
+  .totals-panel { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 18px; min-width: 320px; }
+  .totals-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 12px; }
+  .totals-row.total-big { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 12px; font-size: 15px; font-weight: 700; color: var(--text); font-family: var(--mono); }
+  .totals-row .label { color: var(--text2); }
+  .totals-row .value { font-family: var(--mono); font-weight: 600; color: var(--text); }
+  .totals-row .value.green { color: var(--green); }
+  .totals-row .value.blue { color: var(--blue); }
+  .totals-row .value.amber { color: var(--amber); }
+
+  /* VAT RETURN SPECIAL */
+  .vat-return-table td { padding: 10px 14px; }
+  .vat-return-table .row-label { font-weight: 600; color: var(--text); font-size: 12px; }
+  .vat-return-table .row-num { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+  .ird-header { background: linear-gradient(135deg, var(--surface2) 0%, #1a2040 100%); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .ird-logo { font-family: var(--mono); }
+  .ird-logo .top { font-size: 18px; font-weight: 700; color: var(--text); }
+  .ird-logo .sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .print-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text2); padding: 8px 16px; border-radius: 5px; font-size: 12px; cursor: pointer; }
+  .print-btn:hover { border-color: var(--text2); color: var(--text); }
+
+  /* YELLOW OVERRIDE */
+  .yellow-edit { background: #2d2500 !important; border-color: var(--amber) !important; color: var(--amber) !important; }
+
+  /* EDIT/DELETE BUTTONS */
+  .btn-edit { background: none; color: var(--blue); border: 1px solid var(--blue); border-radius: 4px; font-size: 11px; padding: 3px 8px; cursor: pointer; font-weight: 600; }
+  .btn-edit:hover { background: var(--blue-bg); }
+  .btn-del { background: none; color: var(--red); border: 1px solid var(--red); border-radius: 4px; font-size: 11px; padding: 3px 8px; cursor: pointer; font-weight: 600; margin-left: 4px; }
+  .btn-del:hover { background: var(--red-bg); }
+
+  /* EDIT MODAL */
+  #edit-modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:500; align-items:center; justify-content:center; }
+  #edit-modal-overlay.open { display:flex; }
+  #edit-modal { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:24px; min-width:380px; max-width:480px; width:100%; position:relative; }
+  #edit-modal h3 { font-size:14px; font-weight:700; margin-bottom:18px; color:var(--text); }
+  #edit-modal .field-group { margin-bottom:12px; }
+  #edit-modal-footer { display:flex; gap:8px; margin-top:18px; justify-content:flex-end; }
+
+  /* DIVIDER */
+  .section-divider { border: none; border-top: 1px solid var(--border2); margin: 20px 0; }
+  .flex-between { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+  .rules-panel { background: var(--bg); border: 1px solid var(--border2); border-radius: 6px; padding: 14px; font-size: 11px; color: var(--text3); max-width: 360px; }
+  .rules-panel strong { color: var(--text2); display: block; margin-bottom: 6px; }
+  .rules-panel li { margin-left: 16px; margin-bottom: 3px; }
+  .mt-3 { margin-top: 12px; }
+  .mb-3 { margin-bottom: 12px; }
+  .mt-4 { margin-top: 16px; }
+  .mb-4 { margin-bottom: 16px; }
+
+  /* SCROLL */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* TOAST */
+  #toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 12px 18px; border-radius: 8px; font-size: 12px; font-weight: 500; z-index: 999; opacity: 0; transform: translateY(10px); transition: all 0.25s; pointer-events: none; max-width: 320px; }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.success { border-color: var(--green); }
+  #toast.error { border-color: var(--red); }
+
+  @media (max-width: 900px) {
+    .master-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    header, nav, .no-print { display: none !important; }
+    .card { border: 1px solid #ccc; }
+    body { background: white; color: black; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1>⬡ SHREE TRADING CONCERN</h1>
+      <p>VAT & Inventory Management System — Nepal IRD Compliant</p>
+    </div>
+    <div class="header-badges">
+      <span class="badge badge-fy">FY 2081/82</span>
+      <span class="badge badge-live">Live System</span>
+    </div>
+  </div>
+  <nav>
+    <button class="nav-btn active" id="btn-master-setup" onclick="switchModule('master-setup')">📦 Module 1: Master Setup</button>
+    <button class="nav-btn" id="btn-purchase-entry" onclick="switchModule('purchase-entry')">🏪 Module 2: Purchases</button>
+    <button class="nav-btn" id="btn-sales-entry" onclick="switchModule('sales-entry')">🛒 Module 3: Sales</button>
+    <button class="nav-btn" id="btn-vat-summary" onclick="switchModule('vat-summary')">📊 Module 4: Summary & Reports</button>
+    <button class="nav-btn" id="btn-vat-return" onclick="switchModule('vat-return')">📋 Module 5: IRD VAT Return</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============================================================ MODULE 1: MASTER SETUP -->
+<section id="master-setup" class="tab-content active">
+
+  <!-- Sub-tab bar -->
+  <div style="display:flex;gap:0;margin-bottom:20px;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+    <button class="sub-tab-btn active" id="stb-items"    onclick="switchSubTab('items')"    style="flex:1;padding:11px 10px;font-size:12px;font-weight:600;background:none;border:none;cursor:pointer;color:var(--blue);border-bottom:2px solid var(--blue);transition:all .15s;">📦 Products / Items</button>
+    <button class="sub-tab-btn"        id="stb-suppliers" onclick="switchSubTab('suppliers')" style="flex:1;padding:11px 10px;font-size:12px;font-weight:600;background:none;border:none;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;transition:all .15s;">🏭 Supplier Master</button>
+    <button class="sub-tab-btn"        id="stb-customers" onclick="switchSubTab('customers')" style="flex:1;padding:11px 10px;font-size:12px;font-weight:600;background:none;border:none;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;transition:all .15s;">👤 Customer Master</button>
+  </div>
+
+  <!-- ── SUB-TAB: ITEMS ── -->
+  <div id="sub-items" class="sub-tab-content">
+    <div class="master-grid">
+      <div class="card">
+        <div class="card-header"><h2>➕ Add New Product / Item</h2></div>
+        <div class="card-body">
+          <div class="field-group">
+            <label>Item Code *</label>
+            <input type="text" id="item-code" placeholder="e.g. ITM-001">
+          </div>
+          <div class="field-group">
+            <label>Item Name *</label>
+            <input type="text" id="item-name" placeholder="e.g. Rice 25kg Bag">
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label>Category *</label>
+              <select id="item-category">
+                <option value="Trading goods">Trading Goods</option>
+                <option value="Capital goods">Capital Goods</option>
+                <option value="Consumables">Consumables</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Unit *</label>
+              <select id="item-unit">
+                <option value="Pcs">Pcs</option><option value="Kg">Kg</option>
+                <option value="Litre">Litre</option><option value="Box">Box</option>
+                <option value="Bag">Bag</option><option value="Set">Set</option><option value="Mtr">Mtr</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>VAT Status *</label>
+            <div class="radio-group">
+              <label class="radio-label"><input type="radio" name="item-vat" value="13" checked> Vatable (13%)</label>
+              <label class="radio-label"><input type="radio" name="item-vat" value="0"> Non-Vatable (Exempt)</label>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label>Default Cost Price (Rs.)</label>
+              <input type="number" id="item-cost" min="0" step="0.01" value="0">
+            </div>
+            <div class="field-group">
+              <label>Default Selling Price (Rs.)</label>
+              <input type="number" id="item-sp" min="0" step="0.01" value="0">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn btn-primary btn-full" onclick="saveItem()">✓ Save Item</button>
+            <button class="btn btn-ghost" onclick="clearItemForm()">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2>📦 Master Products Catalog</h2>
+          <button class="btn btn-amber" onclick="loadSampleMasterData()">⚡ Load Demo Data</button>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="max-h-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th><th>Item Name</th><th>Category</th><th>Unit</th>
+                  <th style="text-align:center">VAT</th>
+                  <th class="right">Cost (Rs.)</th><th class="right">SP (Rs.)</th><th class="right">Stock</th><th style="text-align:center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="master-items-table">
+                <tr class="empty-row"><td colspan="8">No products added yet. Use the form or load demo data.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUB-TAB: SUPPLIERS ── -->
+  <div id="sub-suppliers" class="sub-tab-content" style="display:none;">
+    <div class="master-grid">
+      <div class="card">
+        <div class="card-header"><h2>🏭 Add New Supplier</h2></div>
+        <div class="card-body">
+          <div class="field-group">
+            <label>Supplier Code *</label>
+            <input type="text" id="sup-code" placeholder="e.g. SUP-001">
+          </div>
+          <div class="field-group">
+            <label>Supplier / Firm Name *</label>
+            <input type="text" id="sup-name" placeholder="e.g. Nepal Traders Pvt. Ltd.">
+          </div>
+          <div class="field-group">
+            <label>PAN Number *</label>
+            <input type="text" id="sup-pan" placeholder="e.g. 601234567" maxlength="9" style="font-family:var(--mono);letter-spacing:1.5px;">
+          </div>
+          <div class="field-group">
+            <label>Address</label>
+            <input type="text" id="sup-address" placeholder="e.g. New Road, Kathmandu">
+          </div>
+          <div class="field-group">
+            <label>Phone Number</label>
+            <input type="text" id="sup-phone" placeholder="e.g. 01-4XXXXXX / 98XXXXXXXX">
+          </div>
+          <div class="field-group">
+            <label>Supplier Type</label>
+            <select id="sup-type">
+              <option value="Local">Local Supplier</option>
+              <option value="Importer">Importer / Foreign</option>
+              <option value="Manufacturer">Manufacturer</option>
+              <option value="Wholesaler">Wholesaler</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn btn-primary btn-full" onclick="saveSupplier()">✓ Save Supplier</button>
+            <button class="btn btn-ghost" onclick="clearSupplierForm()">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2>🏭 Supplier Directory</h2>
+          <button class="btn btn-amber" onclick="loadSampleSuppliers()">⚡ Load Demo Suppliers</button>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="max-h-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th><th>Supplier Name</th><th>PAN No.</th><th>Type</th><th>Address</th><th>Phone</th><th style="text-align:center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="master-suppliers-table">
+                <tr class="empty-row"><td colspan="6">No suppliers added yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUB-TAB: CUSTOMERS ── -->
+  <div id="sub-customers" class="sub-tab-content" style="display:none;">
+    <div class="master-grid">
+      <div class="card">
+        <div class="card-header"><h2>👤 Add New Customer</h2></div>
+        <div class="card-body">
+          <div class="field-group">
+            <label>Customer Code *</label>
+            <input type="text" id="cus-code" placeholder="e.g. CUS-001">
+          </div>
+          <div class="field-group">
+            <label>Customer / Firm Name *</label>
+            <input type="text" id="cus-name" placeholder="e.g. Sharma Enterprises">
+          </div>
+          <div class="field-group">
+            <label>PAN Number</label>
+            <input type="text" id="cus-pan" placeholder="e.g. 602345678 (optional for retail)" maxlength="9" style="font-family:var(--mono);letter-spacing:1.5px;">
+          </div>
+          <div class="field-group">
+            <label>Address</label>
+            <input type="text" id="cus-address" placeholder="e.g. Putalisadak, Kathmandu">
+          </div>
+          <div class="field-group">
+            <label>Phone Number</label>
+            <input type="text" id="cus-phone" placeholder="e.g. 98XXXXXXXX">
+          </div>
+          <div class="field-group">
+            <label>Customer Type</label>
+            <select id="cus-type">
+              <option value="Retail">Retail / Walk-in</option>
+              <option value="Wholesale">Wholesale / Corporate</option>
+              <option value="Government">Government Body</option>
+              <option value="Export">Export Client</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn btn-primary btn-full" onclick="saveCustomer()">✓ Save Customer</button>
+            <button class="btn btn-ghost" onclick="clearCustomerForm()">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2>👤 Customer Directory</h2>
+          <button class="btn btn-amber" onclick="loadSampleCustomers()">⚡ Load Demo Customers</button>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="max-h-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th><th>Customer Name</th><th>PAN No.</th><th>Type</th><th>Address</th><th>Phone</th><th style="text-align:center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="master-customers-table">
+                <tr class="empty-row"><td colspan="6">No customers added yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============================================================ MODULE 2: PURCHASES -->
+<section id="purchase-entry" class="tab-content">
+  <div class="card">
+    <div class="card-header">
+      <h2>🏪 Purchase Invoice Voucher</h2>
+      <select id="pur-type" onchange="adjustPurchaseForm()" style="width:260px;background:var(--surface2);border-color:var(--blue);color:var(--blue);font-weight:600;">
+        <option value="Local">Local Purchase (Trading / Capital)</option>
+        <option value="Import">Import Purchase (Customs Entry)</option>
+        <option value="Expense">Office Expense Purchase</option>
+      </select>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr 2fr 1fr 1fr;gap:14px;background:var(--surface2);padding:16px;border-radius:8px;border:1px solid var(--border2);" class="mb-4">
+        <div class="field-group" style="margin:0">
+          <label>Invoice / Bill No. *</label>
+          <input type="text" id="pur-inv-no" placeholder="INV-2081-001">
+        </div>
+        <div class="field-group" style="margin:0">
+          <label>Transaction Date *</label>
+          <input type="date" id="pur-date">
+        </div>
+        <div class="field-group" style="margin:0">
+          <label>Supplier Name *</label>
+          <input type="text" id="pur-supplier" placeholder="Search or type supplier..." list="supplier-list" onchange="onSupplierSelect()"><datalist id="supplier-list"></datalist>
+        </div>
+        <div class="field-group" style="margin:0">
+          <label>Supplier PAN No. *</label>
+          <input type="text" id="pur-supplier-pan" placeholder="e.g. 601234567" maxlength="9" style="font-family:var(--mono);letter-spacing:1px;">
+        </div>
+        <div class="field-group" style="margin:0" id="import-duty-box">
+          <label style="color:var(--amber)">Customs Duty & Freight (Rs.)</label>
+          <input type="number" id="pur-import-duty" min="0" value="0" oninput="calculatePurchaseTotals()" style="border-color:var(--amber)">
+        </div>
+      </div>
+
+      <div class="table-wrap mb-3">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28%">Product / Item</th>
+              <th style="text-align:center">Qty</th>
+              <th class="right">Unit Cost (Excl. VAT)</th>
+              <th class="right">Line Subtotal</th>
+              <th style="text-align:center">VAT</th>
+              <th class="right">VAT Amount</th>
+              <th class="right">Set Selling Price</th>
+              <th style="text-align:center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="purchase-rows"></tbody>
+        </table>
+      </div>
+      <button class="btn-add-row" onclick="addPurchaseRow()">+ Add Line Item</button>
+
+      <hr class="section-divider">
+      <div class="flex-between">
+        <div class="rules-panel">
+          <strong>Nepal VAT Rules Applied:</strong>
+          <ul>
+            <li>13% Vatable input credit on eligible purchases.</li>
+            <li>Capital goods VAT credited in same period.</li>
+            <li>Import: Customs value + duty forms taxable base.</li>
+            <li>Exempt purchases carry no input VAT credit.</li>
+          </ul>
+        </div>
+        <div class="totals-panel">
+          <div class="totals-row"><span class="label">Taxable Base Subtotal:</span><span class="value" id="pur-subtotal">Rs. 0.00</span></div>
+          <div class="totals-row"><span class="label">Non-Taxable (Exempt):</span><span class="value" id="pur-exempt">Rs. 0.00</span></div>
+          <div class="totals-row"><span class="label">Import Duty / Freight:</span><span class="value" id="pur-duty-display">Rs. 0.00</span></div>
+          <div class="totals-row"><span class="label">Input VAT Generated (13%):</span><span class="value blue" id="pur-vat">Rs. 0.00</span></div>
+          <div class="totals-row total-big"><span>Grand Total Payable:</span><span id="pur-grandtotal">Rs. 0.00</span></div>
+          <button class="btn btn-success btn-full mt-3" onclick="savePurchaseVoucher()">✓ Record Purchase Voucher</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ MODULE 3: SALES -->
+<section id="sales-entry" class="tab-content">
+  <div class="card">
+    <div class="card-header">
+      <h2>🛒 POS Sales Bill System</h2>
+      <select id="sales-type" style="width:240px;background:var(--surface2);border-color:var(--green);color:var(--green);font-weight:600;">
+        <option value="Retail">Retail Walk-in Sale</option>
+        <option value="Wholesale">Wholesale Sale (Corporate PAN)</option>
+      </select>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr 2fr 1fr;gap:14px;background:var(--surface2);padding:16px;border-radius:8px;border:1px solid var(--border2);" class="mb-4">
+        <div class="field-group" style="margin:0">
+          <label>Invoice ID (Auto Generated)</label>
+          <input type="text" id="sales-inv-no" readonly>
+        </div>
+        <div class="field-group" style="margin:0">
+          <label>Sales Billing Date</label>
+          <input type="date" id="sales-date">
+        </div>
+        <div class="field-group" style="margin:0">
+          <label>Customer Name</label>
+          <input type="text" id="sales-customer" placeholder="Search or type customer..." list="customer-list" onchange="onCustomerSelect()"><datalist id="customer-list"></datalist>
+        </div>
+        <div class="field-group" style="margin:0">
+          <label>Customer PAN No.</label>
+          <input type="text" id="sales-customer-pan" placeholder="e.g. 601234567" maxlength="9" style="font-family:var(--mono);letter-spacing:1px;">
+        </div>
+      </div>
+
+      <div class="table-wrap mb-3">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28%">Item / Product</th>
+              <th style="text-align:center">Qty</th>
+              <th class="right">Avail. Stock</th>
+              <th class="right">Suggested SP (Rs.)</th>
+              <th class="right">Final SP (Rs.)</th>
+              <th class="right">Extended Amt</th>
+              <th class="right">Est. Profit</th>
+              <th style="text-align:center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="sales-rows"></tbody>
+        </table>
+      </div>
+      <button class="btn-add-row" onclick="addSalesRow()">+ Add Line Item</button>
+
+      <hr class="section-divider">
+      <div class="flex-between">
+        <div class="rules-panel">
+          <strong>💡 Pricing Indicator:</strong>
+          <ul>
+            <li>Yellow highlight = manual price override detected.</li>
+            <li>Profit = Final SP minus item cost price per unit.</li>
+            <li>Output VAT 13% collected on all vatable lines.</li>
+            <li>Exempt items bypass VAT collection.</li>
+          </ul>
+        </div>
+        <div class="totals-panel">
+          <div class="totals-row"><span class="label">Taxable Net Sales:</span><span class="value" id="sales-subtotal">Rs. 0.00</span></div>
+          <div class="totals-row"><span class="label">Exempt Sales:</span><span class="value" id="sales-exempt">Rs. 0.00</span></div>
+          <div class="totals-row"><span class="label">Output VAT Collected (13%):</span><span class="value green" id="sales-vat">Rs. 0.00</span></div>
+          <div class="totals-row"><span class="label">Gross Profit (Real-time):</span><span class="value amber" id="sales-profit">Rs. 0.00</span></div>
+          <div class="totals-row total-big"><span>Grand Collection Total:</span><span id="sales-grandtotal">Rs. 0.00</span></div>
+          <button class="btn btn-success btn-full mt-3" onclick="saveSalesVoucher()">✓ Record Sales Log</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ MODULE 4: SUMMARY & REPORTS -->
+<section id="vat-summary" class="tab-content">
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-output">
+      <div class="kpi-label">Total Output VAT (Sales Liabilities)</div>
+      <div class="kpi-value" id="kpi-output-vat">Rs. 0.00</div>
+      <div class="kpi-sub">VAT collected from customers</div>
+    </div>
+    <div class="kpi-card kpi-input">
+      <div class="kpi-label">Total Input VAT (Purchase Credits)</div>
+      <div class="kpi-value" id="kpi-input-vat">Rs. 0.00</div>
+      <div class="kpi-sub">VAT paid to suppliers</div>
+    </div>
+    <div class="kpi-card kpi-net" id="kpi-net-box">
+      <div class="kpi-label" id="kpi-net-label">Net VAT Due (IRD Nepal)</div>
+      <div class="kpi-value" id="kpi-net-vat">Rs. 0.00</div>
+      <div class="kpi-sub" id="kpi-net-sub">Output VAT − Input VAT</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:24px;">
+    <div class="kpi-card kpi-profit">
+      <div class="kpi-label">Total Sales (Incl. VAT)</div>
+      <div class="kpi-value" id="kpi-total-sales">Rs. 0.00</div>
+    </div>
+    <div class="kpi-card" style="border-color:var(--border)">
+      <div class="kpi-card::before" style="background:#888"></div>
+      <div class="kpi-label">Total Purchases (Incl. VAT)</div>
+      <div class="kpi-value" id="kpi-total-purchases">Rs. 0.00</div>
+    </div>
+    <div class="kpi-card kpi-profit">
+      <div class="kpi-label">Estimated Gross Profit</div>
+      <div class="kpi-value" id="kpi-gross-profit">Rs. 0.00</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <!-- PURCHASE LEDGER -->
+    <div class="card">
+      <div class="card-header"><h2>📥 Purchase Book Ledger</h2></div>
+      <div class="card-body" style="padding:0;">
+        <div class="max-h-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th><th>Bill No.</th><th>Supplier Name</th><th>Supplier PAN</th><th style="text-align:center">Type</th>
+                <th class="right">Taxable</th><th class="right">VAT</th><th class="right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-purchase">
+              <tr class="empty-row"><td colspan="8">No purchases recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALES LEDGER -->
+    <div class="card">
+      <div class="card-header"><h2>📤 Sales Book Ledger</h2></div>
+      <div class="card-body" style="padding:0;">
+        <div class="max-h-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th><th>Invoice</th><th>Customer Name</th><th>Customer PAN</th><th style="text-align:center">Market</th>
+                <th class="right">Taxable</th><th class="right">VAT</th><th class="right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-sales">
+              <tr class="empty-row"><td colspan="8">No sales recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY STATUS -->
+  <div class="card mt-4">
+    <div class="card-header"><h2>📦 Current Inventory Status</h2></div>
+    <div class="card-body" style="padding:0;">
+      <div class="max-h-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th><th>Item Name</th><th>Unit</th>
+              <th class="right">Purchased Qty</th><th class="right">Sold Qty</th>
+              <th class="right">Stock on Hand</th><th class="right">Cost Price</th>
+              <th class="right">Inventory Value</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-table">
+            <tr class="empty-row"><td colspan="8">No inventory data yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ MODULE 5: IRD VAT RETURN -->
+<section id="vat-return" class="tab-content">
+  <div class="ird-header">
+    <div class="ird-logo">
+      <div class="top">Nepal Inland Revenue Department (IRD)</div>
+      <div class="sub">VAT Return Form — Value Added Tax Act, 2052 (Compliant)</div>
+      <div class="sub" style="margin-top:6px;color:var(--text2)">Taxpayer: Shree Trading Concern &nbsp;|&nbsp; Own PAN: <span style="font-family:var(--mono);color:var(--blue)">302XXXXXX</span> &nbsp;|&nbsp; Fiscal Year: 2081/82</div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="print-btn" onclick="window.print()">🖨 Print Return</button>
+      <button class="btn btn-primary" onclick="refreshVatReturn()">↻ Refresh Data</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <!-- SALES/OUTPUT VAT -->
+    <div class="card">
+      <div class="card-header"><h2 style="color:var(--green)">Part A — Output Tax (Sales)</h2></div>
+      <div class="card-body" style="padding:0;">
+        <table class="vat-return-table">
+          <thead><tr><th>Description</th><th class="right">Taxable Amt (Rs.)</th><th class="right">VAT 13% (Rs.)</th></tr></thead>
+          <tbody>
+            <tr><td><div class="row-label">Domestic Taxable Sales</div><div class="row-num">Line 1a</div></td><td class="right" id="rt-sales-taxable">0.00</td><td class="right" id="rt-sales-vat">0.00</td></tr>
+            <tr><td><div class="row-label">Export Sales (Zero-rated)</div><div class="row-num">Line 1b</div></td><td class="right">0.00</td><td class="right">0.00</td></tr>
+            <tr><td><div class="row-label">Exempt Sales (Schedule)</div><div class="row-num">Line 1c</div></td><td class="right" id="rt-sales-exempt">0.00</td><td class="right">—</td></tr>
+            <tr style="background:var(--surface2)"><td><strong>Total Output Tax</strong></td><td class="right"><strong id="rt-output-base">0.00</strong></td><td class="right" style="color:var(--green);font-weight:700;" id="rt-output-vat">0.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PURCHASE/INPUT VAT -->
+    <div class="card">
+      <div class="card-header"><h2 style="color:var(--blue)">Part B — Input Tax (Purchases)</h2></div>
+      <div class="card-body" style="padding:0;">
+        <table class="vat-return-table">
+          <thead><tr><th>Description</th><th class="right">Taxable Amt (Rs.)</th><th class="right">VAT 13% (Rs.)</th></tr></thead>
+          <tbody>
+            <tr><td><div class="row-label">Local Purchases – Trading Goods</div><div class="row-num">Line 2a</div></td><td class="right" id="rt-pur-local-taxable">0.00</td><td class="right" id="rt-pur-local-vat">0.00</td></tr>
+            <tr><td><div class="row-label">Local Purchases – Capital Goods</div><div class="row-num">Line 2b</div></td><td class="right" id="rt-pur-cap-taxable">0.00</td><td class="right" id="rt-pur-cap-vat">0.00</td></tr>
+            <tr><td><div class="row-label">Import Purchases (with Customs)</div><div class="row-num">Line 2c</div></td><td class="right" id="rt-pur-imp-taxable">0.00</td><td class="right" id="rt-pur-imp-vat">0.00</td></tr>
+            <tr><td><div class="row-label">Office Expense Purchases</div><div class="row-num">Line 2d</div></td><td class="right" id="rt-pur-exp-taxable">0.00</td><td class="right" id="rt-pur-exp-vat">0.00</td></tr>
+            <tr><td><div class="row-label">Exempt / Non-Taxable Purchases</div><div class="row-num">Line 2e</div></td><td class="right" id="rt-pur-exempt">0.00</td><td class="right">—</td></tr>
+            <tr style="background:var(--surface2)"><td><strong>Total Input Tax Claimable</strong></td><td class="right"><strong id="rt-input-base">0.00</strong></td><td class="right" style="color:var(--blue);font-weight:700;" id="rt-input-vat">0.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- NET VAT PAYABLE SUMMARY -->
+  <div class="card mt-4">
+    <div class="card-header"><h2>Part C — Net VAT Computation & Payable to IRD</h2></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start;">
+        <table class="vat-return-table">
+          <tbody>
+            <tr><td><div class="row-label">Total Output Tax (from Part A)</div></td><td class="right" style="color:var(--green);font-family:var(--mono);font-size:14px;" id="rt-c-output">0.00</td></tr>
+            <tr><td><div class="row-label">Less: Total Input Tax Claimable (Part B)</div></td><td class="right" style="color:var(--blue);font-family:var(--mono);font-size:14px;" id="rt-c-input">( 0.00 )</td></tr>
+            <tr style="background:var(--surface2)"><td><div class="row-label" style="font-size:14px;">Net VAT Payable / (Refundable)</div><div class="row-num">Filing deadline: End of following Baisakh</div></td><td class="right" style="font-family:var(--mono);font-size:18px;font-weight:700;" id="rt-c-net">0.00</td></tr>
+          </tbody>
+        </table>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:20px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);margin-bottom:14px;">IRD Filing Checklist</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--text2);">
+            <div>☑ Purchase bills verified with supplier PAN</div>
+            <div>☑ Sales invoices numbered sequentially</div>
+            <div>☑ Input VAT credits supported by tax invoices</div>
+            <div>☑ Capital goods VAT tracked separately</div>
+            <div>☑ Import entries matched with customs documents</div>
+            <div id="rt-status-note" style="color:var(--amber);margin-top:6px;font-weight:600;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- EDIT MODAL -->
+<div id="edit-modal-overlay">
+  <div id="edit-modal">
+    <h3 id="edit-modal-title">✏️ Edit Record</h3>
+    <div id="edit-modal-body"></div>
+    <div id="edit-modal-footer">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditModal()">✓ Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// =====================================================================
+// STATE
+// =====================================================================
+let masterItems = [];
+let purchases = [];
+let sales = [];
+let purchaseRowCount = 0;
+let salesRowCount = 0;
+let salesInvCounter = 1;
+let masterSuppliers = [];
+let masterCustomers = [];
+
+
+// =====================================================================
+// UTILITIES
+// =====================================================================
+function fmt(n) { return 'Rs. ' + (parseFloat(n)||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function fmtN(n) { return (parseFloat(n)||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function today() { return new Date().toISOString().split('T')[0]; }
+function genInvId() { return 'SL-' + String(salesInvCounter++).padStart(4,'0'); }
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show ' + type;
+  setTimeout(() => { t.className = ''; }, 3000);
+}
+
+// =====================================================================
+// NAV
+// =====================================================================
+
+function switchSubTab(tabId) {
+  document.querySelectorAll('.sub-tab-content').forEach(c => c.style.display = 'none');
+  document.querySelectorAll('.sub-tab-btn').forEach(b => {
+    b.classList.remove('active');
+    b.style.color = 'var(--text2)';
+    b.style.borderBottomColor = 'transparent';
+  });
+  
+  document.getElementById('sub-' + tabId).style.display = 'block';
+  const btn = document.getElementById('stb-' + tabId);
+  btn.classList.add('active');
+  btn.style.color = 'var(--blue)';
+  btn.style.borderBottomColor = 'var(--blue)';
+}
+function switchModule(id) {
+  document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('btn-' + id).classList.add('active');
+  if (id === 'vat-summary') refreshSummary();
+  if (id === 'vat-return') refreshVatReturn();
+}
+
+// =====================================================================
+// MODULE 1: MASTER SETUP
+// --- SUPPLIER MASTER ---
+function saveSupplier() {
+  const code = document.getElementById('sup-code').value.trim();
+  const name = document.getElementById('sup-name').value.trim();
+  const pan = document.getElementById('sup-pan').value.trim();
+  if (!code || !name || !pan) { showToast('Code, Name, and PAN are required.', 'error'); return; }
+  if (masterSuppliers.find(s => s.code === code)) { showToast('Supplier code already exists!', 'error'); return; }
+  if (masterSuppliers.find(s => s.name.toLowerCase() === name.toLowerCase())) { showToast('⚠ Duplicate! Supplier name "' + name + '" already exists.', 'error'); return; }
+  if (masterSuppliers.find(s => s.pan === pan)) { showToast('⚠ Duplicate! PAN No. ' + pan + ' is already registered for another supplier.', 'error'); return; }
+  
+  masterSuppliers.push({
+    code, name, pan,
+    address: document.getElementById('sup-address').value.trim(),
+    phone: document.getElementById('sup-phone').value.trim(),
+    type: document.getElementById('sup-type').value
+  });
+  renderSupplierTable();
+  clearSupplierForm();
+  updateSupplierDropdowns();
+  showToast('✓ Supplier "' + name + '" saved.');
+}
+
+function clearSupplierForm() {
+  ['sup-code','sup-name','sup-pan','sup-address','sup-phone'].forEach(id => document.getElementById(id).value = '');
+}
+
+function renderSupplierTable() {
+  const tbody = document.getElementById('master-suppliers-table');
+  if (!masterSuppliers.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No suppliers added yet.</td></tr>'; return;
+  }
+  tbody.innerHTML = masterSuppliers.map((s, idx) => `
+    <tr>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--blue)">${s.code}</td>
+      <td style="font-weight:500;color:var(--text)">${s.name}</td>
+      <td style="font-family:var(--mono)">${s.pan}</td>
+      <td><span class="tag tag-local">${s.type}</span></td>
+      <td>${s.address}</td>
+      <td>${s.phone}</td>
+      <td style="text-align:center;white-space:nowrap">
+        <button class="btn-edit" onclick="editSupplier(${idx})">✏️ Edit</button>
+        <button class="btn-del" onclick="deleteSupplier(${idx})">🗑️ Del</button>
+      </td>
+    </tr>`).join('');
+}
+
+function loadSampleSuppliers() {
+  masterSuppliers = [
+    { code:'SUP-001', name:'Nepal Traders Pvt. Ltd.', pan:'601234567', type:'Wholesaler', address:'Kathmandu', phone:'01-4412345' },
+    { code:'SUP-002', name:'Global Imports Inc.', pan:'302987654', type:'Importer', address:'Birgunj', phone:'9851022334' }
+  ];
+  renderSupplierTable();
+  updateSupplierDropdowns();
+  showToast('✓ Demo suppliers loaded.');
+}
+
+function updateSupplierDropdowns() {
+  const list = document.getElementById('supplier-list');
+  if (list) {
+    list.innerHTML = masterSuppliers.map(s => `<option value="${s.name}">${s.pan}</option>`).join('');
+  }
+}
+
+// --- CUSTOMER MASTER ---
+function saveCustomer() {
+  const code = document.getElementById('cus-code').value.trim();
+  const name = document.getElementById('cus-name').value.trim();
+  const pan = document.getElementById('cus-pan').value.trim();
+  if (!code || !name) { showToast('Code and Name are required.', 'error'); return; }
+  if (masterCustomers.find(c => c.code === code)) { showToast('Customer code already exists!', 'error'); return; }
+  if (masterCustomers.find(c => c.name.toLowerCase() === name.toLowerCase())) { showToast('⚠ Duplicate! Customer name "' + name + '" already exists.', 'error'); return; }
+  if (pan && masterCustomers.find(c => c.pan && c.pan === pan)) { showToast('⚠ Duplicate! PAN No. ' + pan + ' is already registered for another customer.', 'error'); return; }
+  
+  masterCustomers.push({
+    code, name,
+    pan: pan,
+    address: document.getElementById('cus-address').value.trim(),
+    phone: document.getElementById('cus-phone').value.trim(),
+    type: document.getElementById('cus-type').value
+  });
+  renderCustomerTable();
+  clearCustomerForm();
+  updateCustomerDropdowns();
+  showToast('✓ Customer "' + name + '" saved.');
+}
+
+function clearCustomerForm() {
+  ['cus-code','cus-name','cus-pan','cus-address','cus-phone'].forEach(id => document.getElementById(id).value = '');
+}
+
+function renderCustomerTable() {
+  const tbody = document.getElementById('master-customers-table');
+  if (!masterCustomers.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No customers added yet.</td></tr>'; return;
+  }
+  tbody.innerHTML = masterCustomers.map((c, idx) => `
+    <tr>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--blue)">${c.code}</td>
+      <td style="font-weight:500;color:var(--text)">${c.name}</td>
+      <td style="font-family:var(--mono)">${c.pan || '—'}</td>
+      <td><span class="tag tag-retail">${c.type}</span></td>
+      <td>${c.address}</td>
+      <td>${c.phone}</td>
+      <td style="text-align:center;white-space:nowrap">
+        <button class="btn-edit" onclick="editCustomer(${idx})">✏️ Edit</button>
+        <button class="btn-del" onclick="deleteCustomer(${idx})">🗑️ Del</button>
+      </td>
+    </tr>`).join('');
+}
+
+function loadSampleCustomers() {
+  masterCustomers = [
+    { code:'CUS-001', name:'Sharma Enterprises', pan:'602345678', type:'Wholesale', address:'Kathmandu', phone:'9841223344' },
+    { code:'CUS-002', name:'Walk-in Customer', pan:'', type:'Retail', address:'N/A', phone:'N/A' }
+  ];
+  renderCustomerTable();
+  updateCustomerDropdowns();
+  showToast('✓ Demo customers loaded.');
+}
+
+function updateCustomerDropdowns() {
+  const list = document.getElementById('customer-list');
+  if (list) {
+    list.innerHTML = masterCustomers.map(c => `<option value="${c.name}">${c.pan || 'Retail'}</option>`).join('');
+  }
+}
+
+function onSupplierSelect() {
+  const name = document.getElementById('pur-supplier').value;
+  const sup = masterSuppliers.find(s => s.name === name);
+  if (sup) {
+    document.getElementById('pur-supplier-pan').value = sup.pan;
+  }
+}
+
+function onCustomerSelect() {
+  const name = document.getElementById('sales-customer').value;
+  const cus = masterCustomers.find(c => c.name === name);
+  if (cus) {
+    document.getElementById('sales-customer-pan').value = cus.pan;
+  }
+}
+
+// =====================================================================
+function saveItem() {
+  const code = document.getElementById('item-code').value.trim();
+  const name = document.getElementById('item-name').value.trim();
+  if (!code || !name) { showToast('Item Code and Name are required.', 'error'); return; }
+  if (masterItems.find(i => i.code === code)) { showToast('Item code already exists!', 'error'); return; }
+  const vat = parseInt(document.querySelector('input[name="item-vat"]:checked').value);
+  masterItems.push({
+    code, name,
+    category: document.getElementById('item-category').value,
+    unit: document.getElementById('item-unit').value,
+    vat,
+    cost: parseFloat(document.getElementById('item-cost').value)||0,
+    sp: parseFloat(document.getElementById('item-sp').value)||0,
+    stock: 0
+  });
+  renderMasterTable();
+  clearItemForm();
+  showToast('✓ Item "' + name + '" saved successfully.');
+}
+
+function clearItemForm() {
+  ['item-code','item-name','item-cost','item-sp'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('item-cost').value = '0';
+  document.getElementById('item-sp').value = '0';
+  document.querySelector('input[name="item-vat"][value="13"]').checked = true;
+}
+
+function renderMasterTable() {
+  const tbody = document.getElementById('master-items-table');
+  if (!masterItems.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="9">No products added yet.</td></tr>'; return;
+  }
+  tbody.innerHTML = masterItems.map((i, idx) => `
+    <tr>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--blue)">${i.code}</td>
+      <td style="font-weight:500;color:var(--text)">${i.name}</td>
+      <td>${i.category}</td>
+      <td>${i.unit}</td>
+      <td style="text-align:center"><span class="tag ${i.vat ? 'tag-vat' : 'tag-exempt'}">${i.vat ? '13% VAT' : 'Exempt'}</span></td>
+      <td class="right">${fmtN(i.cost)}</td>
+      <td class="right">${fmtN(i.sp)}</td>
+      <td class="right" style="${i.stock < 0 ? 'color:var(--red)' : i.stock === 0 ? 'color:var(--text3)' : 'color:var(--green)'}">${i.stock}</td>
+      <td style="text-align:center;white-space:nowrap">
+        <button class="btn-edit" onclick="editItem(${idx})">✏️ Edit</button>
+        <button class="btn-del" onclick="deleteItem(${idx})">🗑️ Del</button>
+      </td>
+    </tr>`).join('');
+}
+
+function loadSampleMasterData() {
+  masterItems = [
+    { code:'ITM-001', name:'Basmati Rice 25kg Bag', category:'Trading goods', unit:'Bag', vat:13, cost:2800, sp:3200, stock:0 },
+    { code:'ITM-002', name:'Cooking Oil 15L Tin', category:'Trading goods', unit:'Pcs', vat:13, cost:1850, sp:2100, stock:0 },
+    { code:'ITM-003', name:'Sugar 50kg Sack', category:'Trading goods', unit:'Bag', vat:0, cost:3200, sp:3650, stock:0 },
+    { code:'ITM-004', name:'Salt 1kg Pack', category:'Trading goods', unit:'Pcs', vat:0, cost:18, sp:25, stock:0 },
+    { code:'ITM-005', name:'Pulses (Dal) 25kg', category:'Trading goods', unit:'Bag', vat:13, cost:3500, sp:4000, stock:0 },
+    { code:'ITM-006', name:'Steel Almirah (Office)', category:'Capital goods', unit:'Pcs', vat:13, cost:12000, sp:15000, stock:0 },
+    { code:'ITM-007', name:'Printer Paper A4 Ream', category:'Consumables', unit:'Pcs', vat:13, cost:450, sp:550, stock:0 },
+    { code:'ITM-008', name:'Wheat Flour 25kg', category:'Trading goods', unit:'Bag', vat:0, cost:1400, sp:1650, stock:0 },
+  ];
+  renderMasterTable();
+  showToast('✓ Demo master data loaded (8 items).');
+}
+
+function getItemOptions() {
+  return masterItems.map(i => `<option value="${i.code}">${i.code} — ${i.name} (${i.unit})</option>`).join('');
+}
+
+// =====================================================================
+// MODULE 2: PURCHASES
+// =====================================================================
+function adjustPurchaseForm() {
+  const type = document.getElementById('pur-type').value;
+  document.getElementById('import-duty-box').style.display = type === 'Import' ? 'block' : 'none';
+  calculatePurchaseTotals();
+}
+
+function addPurchaseRow() {
+  if (!masterItems.length) { showToast('Add items in Master Setup first.', 'error'); return; }
+  const id = ++purchaseRowCount;
+  const tbody = document.getElementById('purchase-rows');
+  const tr = document.createElement('tr');
+  tr.className = 'entry-row'; tr.id = 'pr-' + id;
+  tr.innerHTML = `
+    <td>
+      <select onchange="onPurchaseItemChange(${id})" id="pr-item-${id}" style="width:100%">
+        <option value="">— Select Item —</option>
+        ${getItemOptions()}
+      </select>
+    </td>
+    <td style="text-align:center;width:80px"><input type="number" id="pr-qty-${id}" min="0" step="0.01" value="1" oninput="calculatePurchaseTotals()" style="text-align:center;width:75px"></td>
+    <td><input type="number" id="pr-cost-${id}" min="0" step="0.01" value="0" oninput="calculatePurchaseTotals()" style="text-align:right"></td>
+    <td class="right"><span id="pr-sub-${id}" style="font-family:var(--mono)">0.00</span></td>
+    <td style="text-align:center"><span id="pr-vat-tag-${id}" class="tag tag-exempt">—</span></td>
+    <td class="right"><span id="pr-vatamt-${id}" style="font-family:var(--mono);color:var(--blue)">0.00</span></td>
+    <td><input type="number" id="pr-sp-${id}" min="0" step="0.01" value="0" oninput="onPurchaseSPChange(${id})" style="text-align:right;border-color:var(--amber)"></td>
+    <td style="text-align:center"><button class="btn btn-danger" onclick="removePurchaseRow(${id})">✕</button></td>`;
+  tbody.appendChild(tr);
+  calculatePurchaseTotals();
+}
+
+function onPurchaseItemChange(id) {
+  const code = document.getElementById('pr-item-'+id).value;
+  const item = masterItems.find(i => i.code === code);
+  if (item) {
+    document.getElementById('pr-cost-'+id).value = item.cost;
+    document.getElementById('pr-sp-'+id).value = item.sp;
+  }
+  calculatePurchaseTotals();
+}
+
+function onPurchaseSPChange(id) {
+  const code = document.getElementById('pr-item-'+id).value;
+  const item = masterItems.find(i => i.code === code);
+  if (item) {
+    const newSP = parseFloat(document.getElementById('pr-sp-'+id).value)||0;
+    item.sp = newSP;
+    renderMasterTable();
+  }
+}
+
+function removePurchaseRow(id) {
+  const el = document.getElementById('pr-'+id);
+  if (el) el.remove();
+  calculatePurchaseTotals();
+}
+
+function calculatePurchaseTotals() {
+  let taxableSum = 0, vatSum = 0, exemptSum = 0;
+  const rows = document.getElementById('purchase-rows').querySelectorAll('tr.entry-row');
+  rows.forEach(tr => {
+    const id = tr.id.split('-')[1];
+    const code = document.getElementById('pr-item-'+id)?.value;
+    const item = masterItems.find(i => i.code === code);
+    const qty = parseFloat(document.getElementById('pr-qty-'+id)?.value)||0;
+    const cost = parseFloat(document.getElementById('pr-cost-'+id)?.value)||0;
+    const sub = qty * cost;
+    const vatRate = item ? item.vat : 0;
+    const vatAmt = sub * vatRate / 100;
+    if (document.getElementById('pr-sub-'+id)) document.getElementById('pr-sub-'+id).textContent = fmtN(sub);
+    if (document.getElementById('pr-vatamt-'+id)) document.getElementById('pr-vatamt-'+id).textContent = fmtN(vatAmt);
+    if (document.getElementById('pr-vat-tag-'+id)) {
+      const el = document.getElementById('pr-vat-tag-'+id);
+      el.textContent = vatRate ? '13%' : 'Exempt';
+      el.className = 'tag ' + (vatRate ? 'tag-vat' : 'tag-exempt');
+    }
+    if (vatRate) taxableSum += sub; else exemptSum += sub;
+    vatSum += vatAmt;
+  });
+  const duty = parseFloat(document.getElementById('pur-import-duty')?.value)||0;
+  const grand = taxableSum + exemptSum + vatSum + duty;
+  document.getElementById('pur-subtotal').textContent = fmt(taxableSum);
+  document.getElementById('pur-exempt').textContent = fmt(exemptSum);
+  document.getElementById('pur-duty-display').textContent = fmt(duty);
+  document.getElementById('pur-vat').textContent = fmt(vatSum);
+  document.getElementById('pur-grandtotal').textContent = fmt(grand);
+}
+
+function savePurchaseVoucher() {
+  const invNo = document.getElementById('pur-inv-no').value.trim();
+  const date = document.getElementById('pur-date').value;
+  const supplier = document.getElementById('pur-supplier').value.trim();
+  const supplierPan = document.getElementById('pur-supplier-pan').value.trim();
+  if (!invNo || !date || !supplier) { showToast('Fill in Invoice No., Date, and Supplier Name.', 'error'); return; }
+
+  const rows = document.getElementById('purchase-rows').querySelectorAll('tr.entry-row');
+  if (!rows.length) { showToast('Add at least one line item.', 'error'); return; }
+
+  const type = document.getElementById('pur-type').value;
+  const duty = parseFloat(document.getElementById('pur-import-duty')?.value)||0;
+  let taxable = 0, vatAmt = 0, exempt = 0;
+  let lineItems = [];
+
+  rows.forEach(tr => {
+    const id = tr.id.split('-')[1];
+    const code = document.getElementById('pr-item-'+id)?.value;
+    const item = masterItems.find(i => i.code === code);
+    if (!item) return;
+    const qty = parseFloat(document.getElementById('pr-qty-'+id)?.value)||0;
+    const cost = parseFloat(document.getElementById('pr-cost-'+id)?.value)||0;
+    const sub = qty * cost;
+    const vat = sub * item.vat / 100;
+    if (item.vat) taxable += sub; else exempt += sub;
+    vatAmt += vat;
+    item.stock += qty;
+    lineItems.push({ code, name: item.name, qty, cost, sub, vat });
+  });
+
+  purchases.push({ invNo, date, supplier, supplierPan, type, taxable, exempt, vatAmt, duty, grand: taxable+exempt+vatAmt+duty, lineItems });
+
+  // Reset form
+  document.getElementById('pur-inv-no').value = '';
+  document.getElementById('pur-supplier').value = '';
+  document.getElementById('pur-supplier-pan').value = '';
+  document.getElementById('pur-date').value = '';
+  document.getElementById('pur-import-duty').value = '0';
+  document.getElementById('purchase-rows').innerHTML = '';
+  purchaseRowCount = 0;
+  calculatePurchaseTotals();
+  renderMasterTable();
+  showToast('✓ Purchase voucher "' + invNo + '" recorded!');
+}
+
+// =====================================================================
+// MODULE 3: SALES
+// =====================================================================
+function initSalesForm() {
+  document.getElementById('sales-inv-no').value = genInvId();
+  document.getElementById('sales-date').value = today();
+}
+
+function addSalesRow() {
+  if (!masterItems.length) { showToast('Add items in Master Setup first.', 'error'); return; }
+  const id = ++salesRowCount;
+  const tbody = document.getElementById('sales-rows');
+  const tr = document.createElement('tr');
+  tr.className = 'entry-row'; tr.id = 'sr-' + id;
+  tr.innerHTML = `
+    <td>
+      <select onchange="onSalesItemChange(${id})" id="sr-item-${id}" style="width:100%">
+        <option value="">— Select Item —</option>
+        ${getItemOptions()}
+      </select>
+    </td>
+    <td style="text-align:center;width:80px"><input type="number" id="sr-qty-${id}" min="0" step="0.01" value="1" oninput="calculateSalesTotals()" style="text-align:center;width:75px"></td>
+    <td class="right"><span id="sr-stock-${id}" style="font-family:var(--mono);color:var(--text3)">—</span></td>
+    <td class="right"><span id="sr-suggested-${id}" style="font-family:var(--mono);color:var(--text3)">0.00</span></td>
+    <td><input type="number" id="sr-sp-${id}" min="0" step="0.01" value="0" oninput="onSalesSPChange(${id})" style="text-align:right"></td>
+    <td class="right"><span id="sr-ext-${id}" style="font-family:var(--mono)">0.00</span></td>
+    <td class="right"><span id="sr-profit-${id}" style="font-family:var(--mono)">0.00</span></td>
+    <td style="text-align:center"><button class="btn btn-danger" onclick="removeSalesRow(${id})">✕</button></td>`;
+  tbody.appendChild(tr);
+  calculateSalesTotals();
+}
+
+function onSalesItemChange(id) {
+  const code = document.getElementById('sr-item-'+id).value;
+  const item = masterItems.find(i => i.code === code);
+  if (item) {
+    document.getElementById('sr-sp-'+id).value = item.sp;
+    document.getElementById('sr-suggested-'+id).textContent = fmtN(item.sp);
+    document.getElementById('sr-stock-'+id).textContent = item.stock;
+    document.getElementById('sr-sp-'+id).classList.remove('yellow-edit');
+  }
+  calculateSalesTotals();
+}
+
+function onSalesSPChange(id) {
+  const code = document.getElementById('sr-item-'+id).value;
+  const item = masterItems.find(i => i.code === code);
+  const sp = parseFloat(document.getElementById('sr-sp-'+id).value)||0;
+  if (item && sp !== item.sp) {
+    document.getElementById('sr-sp-'+id).classList.add('yellow-edit');
+  } else {
+    document.getElementById('sr-sp-'+id).classList.remove('yellow-edit');
+  }
+  calculateSalesTotals();
+}
+
+function removeSalesRow(id) {
+  const el = document.getElementById('sr-'+id);
+  if (el) el.remove();
+  calculateSalesTotals();
+}
+
+function calculateSalesTotals() {
+  let taxable = 0, vatSum = 0, exempt = 0, profit = 0;
+  const rows = document.getElementById('sales-rows').querySelectorAll('tr.entry-row');
+  rows.forEach(tr => {
+    const id = tr.id.split('-')[1];
+    const code = document.getElementById('sr-item-'+id)?.value;
+    const item = masterItems.find(i => i.code === code);
+    const qty = parseFloat(document.getElementById('sr-qty-'+id)?.value)||0;
+    const sp = parseFloat(document.getElementById('sr-sp-'+id)?.value)||0;
+    const ext = qty * sp;
+    const vat = item ? ext * item.vat / 100 : 0;
+    const lineProfit = item ? (sp - item.cost) * qty : 0;
+    if (document.getElementById('sr-ext-'+id)) document.getElementById('sr-ext-'+id).textContent = fmtN(ext);
+    if (document.getElementById('sr-profit-'+id)) {
+      const el = document.getElementById('sr-profit-'+id);
+      el.textContent = fmtN(lineProfit);
+      el.style.color = lineProfit >= 0 ? 'var(--green)' : 'var(--red)';
+    }
+    if (item && item.vat) taxable += ext; else exempt += ext;
+    vatSum += vat;
+    profit += lineProfit;
+  });
+  document.getElementById('sales-subtotal').textContent = fmt(taxable);
+  document.getElementById('sales-exempt').textContent = fmt(exempt);
+  document.getElementById('sales-vat').textContent = fmt(vatSum);
+  document.getElementById('sales-profit').textContent = fmt(profit);
+  document.getElementById('sales-grandtotal').textContent = fmt(taxable + exempt + vatSum);
+}
+
+function saveSalesVoucher() {
+  const invNo = document.getElementById('sales-inv-no').value.trim();
+  const date = document.getElementById('sales-date').value;
+  const customer = document.getElementById('sales-customer').value.trim() || 'Walk-in';
+  const customerPan = document.getElementById('sales-customer-pan').value.trim();
+  if (!date) { showToast('Please select a billing date.', 'error'); return; }
+
+  const rows = document.getElementById('sales-rows').querySelectorAll('tr.entry-row');
+  if (!rows.length) { showToast('Add at least one line item.', 'error'); return; }
+
+  const type = document.getElementById('sales-type').value;
+  let taxable = 0, vatAmt = 0, exempt = 0, profit = 0;
+  let lineItems = [];
+
+  rows.forEach(tr => {
+    const id = tr.id.split('-')[1];
+    const code = document.getElementById('sr-item-'+id)?.value;
+    const item = masterItems.find(i => i.code === code);
+    if (!item) return;
+    const qty = parseFloat(document.getElementById('sr-qty-'+id)?.value)||0;
+    const sp = parseFloat(document.getElementById('sr-sp-'+id)?.value)||0;
+    const ext = qty * sp;
+    const vat = ext * item.vat / 100;
+    const lineProfit = (sp - item.cost) * qty;
+    if (item.vat) taxable += ext; else exempt += ext;
+    vatAmt += vat;
+    profit += lineProfit;
+    item.stock -= qty;
+    lineItems.push({ code, name: item.name, qty, sp, ext, vat, profit: lineProfit });
+  });
+
+  sales.push({ invNo, date, customer, customerPan, type, taxable, exempt, vatAmt, grand: taxable+exempt+vatAmt, profit, lineItems });
+
+  // Reset
+  document.getElementById('sales-rows').innerHTML = '';
+  document.getElementById('sales-customer').value = '';
+  document.getElementById('sales-customer-pan').value = '';
+  salesRowCount = 0;
+  document.getElementById('sales-inv-no').value = genInvId();
+  calculateSalesTotals();
+  renderMasterTable();
+  showToast('✓ Sales invoice "' + invNo + '" recorded!');
+}
+
+// =====================================================================
+// MODULE 4: SUMMARY
+// =====================================================================
+function refreshSummary() {
+  // KPIs
+  const outputVAT = sales.reduce((s, v) => s + v.vatAmt, 0);
+  const inputVAT = purchases.reduce((s, v) => s + v.vatAmt, 0);
+  const netVAT = outputVAT - inputVAT;
+  const totalSales = sales.reduce((s, v) => s + v.grand, 0);
+  const totalPurch = purchases.reduce((s, v) => s + v.grand, 0);
+  const grossProfit = sales.reduce((s, v) => s + v.profit, 0);
+
+  document.getElementById('kpi-output-vat').textContent = fmt(outputVAT);
+  document.getElementById('kpi-input-vat').textContent = fmt(inputVAT);
+  document.getElementById('kpi-net-vat').textContent = fmt(Math.abs(netVAT));
+  document.getElementById('kpi-total-sales').textContent = fmt(totalSales);
+  document.getElementById('kpi-total-purchases').textContent = fmt(totalPurch);
+  document.getElementById('kpi-gross-profit').textContent = fmt(grossProfit);
+
+  const netLabel = document.getElementById('kpi-net-label');
+  const netSub = document.getElementById('kpi-net-sub');
+  const netBox = document.getElementById('kpi-net-box');
+  if (netVAT < 0) {
+    netLabel.textContent = 'VAT Refundable (Credit Balance)';
+    netSub.textContent = 'Input exceeds output — claim refund';
+    netBox.style.borderLeftColor = 'var(--amber)';
+  } else {
+    netLabel.textContent = 'Net VAT Due (IRD Nepal)';
+    netSub.textContent = 'Output VAT − Input VAT';
+    netBox.style.borderLeftColor = 'var(--purple)';
+  }
+
+  // Purchase ledger
+  const plbody = document.getElementById('ledger-purchase');
+  if (!purchases.length) {
+    plbody.innerHTML = '<tr class="empty-row"><td colspan="8">No purchases recorded yet.</td></tr>';
+  } else {
+    plbody.innerHTML = purchases.map(p => `
+      <tr>
+        <td style="font-family:var(--mono);font-size:11px">${p.date}</td>
+        <td style="font-family:var(--mono);color:var(--blue)">${p.invNo}</td>
+        <td style="color:var(--text);font-weight:500">${p.supplier}</td>
+        <td style="font-family:var(--mono);font-size:11px;color:var(--amber)">${p.supplierPan || '<span style="color:var(--text3);font-style:italic">—</span>'}</td>
+        <td style="text-align:center"><span class="tag tag-${p.type.toLowerCase()}">${p.type}</span></td>
+        <td class="right">${fmtN(p.taxable)}</td>
+        <td class="right" style="color:var(--blue)">${fmtN(p.vatAmt)}</td>
+        <td class="right" style="font-weight:600">${fmtN(p.grand)}</td>
+      </tr>`).join('');
+  }
+
+  // Sales ledger
+  const slbody = document.getElementById('ledger-sales');
+  if (!sales.length) {
+    slbody.innerHTML = '<tr class="empty-row"><td colspan="8">No sales recorded yet.</td></tr>';
+  } else {
+    slbody.innerHTML = sales.map(s => `
+      <tr>
+        <td style="font-family:var(--mono);font-size:11px">${s.date}</td>
+        <td style="font-family:var(--mono);color:var(--green)">${s.invNo}</td>
+        <td style="color:var(--text);font-weight:500">${s.customer}</td>
+        <td style="font-family:var(--mono);font-size:11px;color:var(--amber)">${s.customerPan || '<span style="color:var(--text3);font-style:italic">—</span>'}</td>
+        <td style="text-align:center"><span class="tag tag-${s.type.toLowerCase()}">${s.type}</span></td>
+        <td class="right">${fmtN(s.taxable)}</td>
+        <td class="right" style="color:var(--green)">${fmtN(s.vatAmt)}</td>
+        <td class="right" style="font-weight:600">${fmtN(s.grand)}</td>
+      </tr>`).join('');
+  }
+
+  // Inventory
+  const invbody = document.getElementById('inventory-table');
+  if (!masterItems.length) {
+    invbody.innerHTML = '<tr class="empty-row"><td colspan="8">No inventory data yet.</td></tr>';
+  } else {
+    invbody.innerHTML = masterItems.map(i => {
+      const purchased = purchases.flatMap(p => p.lineItems).filter(l => l.code === i.code).reduce((s,l)=>s+l.qty,0);
+      const sold = sales.flatMap(s => s.lineItems).filter(l => l.code === i.code).reduce((s,l)=>s+l.qty,0);
+      const stock = purchased - sold;
+      const value = stock * i.cost;
+      return `<tr>
+        <td style="font-family:var(--mono);font-size:11px;color:var(--blue)">${i.code}</td>
+        <td style="color:var(--text);font-weight:500">${i.name}</td>
+        <td>${i.unit}</td>
+        <td class="right">${fmtN(purchased)}</td>
+        <td class="right">${fmtN(sold)}</td>
+        <td class="right" style="color:${stock<0?'var(--red)':stock===0?'var(--text3)':'var(--green)'};font-weight:600">${fmtN(stock)}</td>
+        <td class="right">${fmtN(i.cost)}</td>
+        <td class="right" style="font-weight:600">${fmtN(value)}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// =====================================================================
+// MODULE 5: VAT RETURN
+// =====================================================================
+function refreshVatReturn() {
+  const salesTaxable = sales.reduce((s,v)=>s+v.taxable,0);
+  const salesVAT = sales.reduce((s,v)=>s+v.vatAmt,0);
+  const salesExempt = sales.reduce((s,v)=>s+v.exempt,0);
+
+  const localPur = purchases.filter(p=>p.type==='Local');
+  // split local into trading and capital by items
+  let localTradeTaxable=0, localTradeVAT=0, localCapTaxable=0, localCapVAT=0;
+  localPur.forEach(p => {
+    p.lineItems.forEach(l => {
+      const item = masterItems.find(i=>i.code===l.code);
+      if (!item) return;
+      if (item.category==='Capital goods') { localCapTaxable+=l.sub; localCapVAT+=l.vat; }
+      else { localTradeTaxable+=l.sub; localTradeVAT+=l.vat; }
+    });
+  });
+  const importPur = purchases.filter(p=>p.type==='Import');
+  const impTaxable = importPur.reduce((s,p)=>s+p.taxable,0);
+  const impVAT = importPur.reduce((s,p)=>s+p.vatAmt,0);
+  const expPur = purchases.filter(p=>p.type==='Expense');
+  const expTaxable = expPur.reduce((s,p)=>s+p.taxable,0);
+  const expVAT = expPur.reduce((s,p)=>s+p.vatAmt,0);
+  const purExempt = purchases.reduce((s,p)=>s+p.exempt,0);
+
+  const totalInputBase = localTradeTaxable+localCapTaxable+impTaxable+expTaxable;
+  const totalInputVAT = localTradeVAT+localCapVAT+impVAT+expVAT;
+  const netVAT = salesVAT - totalInputVAT;
+
+  document.getElementById('rt-sales-taxable').textContent = fmtN(salesTaxable);
+  document.getElementById('rt-sales-vat').textContent = fmtN(salesVAT);
+  document.getElementById('rt-sales-exempt').textContent = fmtN(salesExempt);
+  document.getElementById('rt-output-base').textContent = fmtN(salesTaxable);
+  document.getElementById('rt-output-vat').textContent = fmtN(salesVAT);
+  document.getElementById('rt-pur-local-taxable').textContent = fmtN(localTradeTaxable);
+  document.getElementById('rt-pur-local-vat').textContent = fmtN(localTradeVAT);
+  document.getElementById('rt-pur-cap-taxable').textContent = fmtN(localCapTaxable);
+  document.getElementById('rt-pur-cap-vat').textContent = fmtN(localCapVAT);
+  document.getElementById('rt-pur-imp-taxable').textContent = fmtN(impTaxable);
+  document.getElementById('rt-pur-imp-vat').textContent = fmtN(impVAT);
+  document.getElementById('rt-pur-exp-taxable').textContent = fmtN(expTaxable);
+  document.getElementById('rt-pur-exp-vat').textContent = fmtN(expVAT);
+  document.getElementById('rt-pur-exempt').textContent = fmtN(purExempt);
+  document.getElementById('rt-input-base').textContent = fmtN(totalInputBase);
+  document.getElementById('rt-input-vat').textContent = fmtN(totalInputVAT);
+  document.getElementById('rt-c-output').textContent = fmtN(salesVAT);
+  document.getElementById('rt-c-input').textContent = '( ' + fmtN(totalInputVAT) + ' )';
+  const netEl = document.getElementById('rt-c-net');
+  netEl.textContent = (netVAT < 0 ? '(' : '') + fmtN(Math.abs(netVAT)) + (netVAT < 0 ? ') Refundable' : ' Payable');
+  netEl.style.color = netVAT < 0 ? 'var(--amber)' : 'var(--red)';
+
+  const note = document.getElementById('rt-status-note');
+  if (!purchases.length && !sales.length) {
+    note.textContent = '⚠ No transactions recorded yet.';
+  } else {
+    note.textContent = netVAT > 0
+      ? '⚡ VAT of Rs. ' + fmtN(netVAT) + ' payable to IRD.'
+      : '✓ Excess input credit of Rs. ' + fmtN(Math.abs(netVAT)) + ' — file refund claim.';
+  }
+}
+
+// =====================================================================
+// EDIT / DELETE MODAL SYSTEM
+// =====================================================================
+let _editModalSaveFn = null;
+
+function openEditModal(title, bodyHTML, saveFn) {
+  document.getElementById('edit-modal-title').textContent = title;
+  document.getElementById('edit-modal-body').innerHTML = bodyHTML;
+  _editModalSaveFn = saveFn;
+  document.getElementById('edit-modal-overlay').classList.add('open');
+}
+function closeEditModal() {
+  document.getElementById('edit-modal-overlay').classList.remove('open');
+  _editModalSaveFn = null;
+}
+function saveEditModal() {
+  if (_editModalSaveFn) _editModalSaveFn();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditModal(); });
+
+// --- ITEM EDIT / DELETE ---
+function editItem(idx) {
+  const i = masterItems[idx];
+  const html = `
+    <div class="field-group"><label>Item Code</label><input type="text" id="em-code" value="${i.code}" readonly style="background:var(--surface2);color:var(--text2)"></div>
+    <div class="field-group"><label>Item Name *</label><input type="text" id="em-name" value="${i.name}"></div>
+    <div class="grid-2">
+      <div class="field-group"><label>Category</label><select id="em-cat">
+        <option value="Trading goods" ${i.category==='Trading goods'?'selected':''}>Trading Goods</option>
+        <option value="Capital goods" ${i.category==='Capital goods'?'selected':''}>Capital Goods</option>
+        <option value="Consumables" ${i.category==='Consumables'?'selected':''}>Consumables</option>
+      </select></div>
+      <div class="field-group"><label>Unit</label><select id="em-unit">
+        <option ${i.unit==='Pcs'?'selected':''}>Pcs</option><option ${i.unit==='Kg'?'selected':''}>Kg</option>
+        <option ${i.unit==='Litre'?'selected':''}>Litre</option><option ${i.unit==='Box'?'selected':''}>Box</option>
+        <option ${i.unit==='Bag'?'selected':''}>Bag</option><option ${i.unit==='Set'?'selected':''}>Set</option><option ${i.unit==='Mtr'?'selected':''}>Mtr</option>
+      </select></div>
+    </div>
+    <div class="field-group"><label>VAT Status</label>
+      <div class="radio-group">
+        <label class="radio-label"><input type="radio" name="em-vat" value="13" ${i.vat?'checked':''}> Vatable (13%)</label>
+        <label class="radio-label"><input type="radio" name="em-vat" value="0" ${!i.vat?'checked':''}> Exempt</label>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field-group"><label>Cost Price (Rs.)</label><input type="number" id="em-cost" value="${i.cost}" min="0" step="0.01"></div>
+      <div class="field-group"><label>Selling Price (Rs.)</label><input type="number" id="em-sp" value="${i.sp}" min="0" step="0.01"></div>
+    </div>`;
+  openEditModal('✏️ Edit Item — ' + i.code, html, () => {
+    const name = document.getElementById('em-name').value.trim();
+    if (!name) { showToast('Item name is required.', 'error'); return; }
+    masterItems[idx].name = name;
+    masterItems[idx].category = document.getElementById('em-cat').value;
+    masterItems[idx].unit = document.getElementById('em-unit').value;
+    masterItems[idx].vat = parseInt(document.querySelector('input[name="em-vat"]:checked').value);
+    masterItems[idx].cost = parseFloat(document.getElementById('em-cost').value)||0;
+    masterItems[idx].sp = parseFloat(document.getElementById('em-sp').value)||0;
+    renderMasterTable();
+    closeEditModal();
+    showToast('✓ Item updated.');
+  });
+}
+function deleteItem(idx) {
+  const i = masterItems[idx];
+  if (!confirm('Delete item "' + i.name + '" (' + i.code + ')?\nThis cannot be undone.')) return;
+  masterItems.splice(idx, 1);
+  renderMasterTable();
+  showToast('🗑️ Item deleted.');
+}
+
+// --- SUPPLIER EDIT / DELETE ---
+function editSupplier(idx) {
+  const s = masterSuppliers[idx];
+  const typeOpts = ['Local','Importer','Manufacturer','Wholesaler'].map(t => `<option value="${t}" ${s.type===t?'selected':''}>${t}</option>`).join('');
+  const html = `
+    <div class="field-group"><label>Supplier Code</label><input type="text" id="em-code" value="${s.code}" readonly style="background:var(--surface2);color:var(--text2)"></div>
+    <div class="field-group"><label>Supplier Name *</label><input type="text" id="em-name" value="${s.name}"></div>
+    <div class="field-group"><label>PAN Number *</label><input type="text" id="em-pan" value="${s.pan}" maxlength="9" style="font-family:var(--mono);letter-spacing:1.5px"></div>
+    <div class="field-group"><label>Address</label><input type="text" id="em-address" value="${s.address}"></div>
+    <div class="field-group"><label>Phone</label><input type="text" id="em-phone" value="${s.phone}"></div>
+    <div class="field-group"><label>Type</label><select id="em-type">${typeOpts}</select></div>`;
+  openEditModal('✏️ Edit Supplier — ' + s.code, html, () => {
+    const name = document.getElementById('em-name').value.trim();
+    const pan = document.getElementById('em-pan').value.trim();
+    if (!name || !pan) { showToast('Name and PAN are required.', 'error'); return; }
+    // Duplicate check (excluding self)
+    if (masterSuppliers.find((x,i) => i!==idx && x.name.toLowerCase()===name.toLowerCase())) { showToast('⚠ Duplicate supplier name!', 'error'); return; }
+    if (masterSuppliers.find((x,i) => i!==idx && x.pan===pan)) { showToast('⚠ Duplicate PAN No.!', 'error'); return; }
+    masterSuppliers[idx].name = name;
+    masterSuppliers[idx].pan = pan;
+    masterSuppliers[idx].address = document.getElementById('em-address').value.trim();
+    masterSuppliers[idx].phone = document.getElementById('em-phone').value.trim();
+    masterSuppliers[idx].type = document.getElementById('em-type').value;
+    renderSupplierTable();
+    updateSupplierDropdowns();
+    closeEditModal();
+    showToast('✓ Supplier updated.');
+  });
+}
+function deleteSupplier(idx) {
+  const s = masterSuppliers[idx];
+  if (!confirm('Delete supplier "' + s.name + '"?\nThis cannot be undone.')) return;
+  masterSuppliers.splice(idx, 1);
+  renderSupplierTable();
+  updateSupplierDropdowns();
+  showToast('🗑️ Supplier deleted.');
+}
+
+// --- CUSTOMER EDIT / DELETE ---
+function editCustomer(idx) {
+  const c = masterCustomers[idx];
+  const typeOpts = ['Retail','Wholesale','Government','Export'].map(t => `<option value="${t}" ${c.type===t?'selected':''}>${t}</option>`).join('');
+  const html = `
+    <div class="field-group"><label>Customer Code</label><input type="text" id="em-code" value="${c.code}" readonly style="background:var(--surface2);color:var(--text2)"></div>
+    <div class="field-group"><label>Customer Name *</label><input type="text" id="em-name" value="${c.name}"></div>
+    <div class="field-group"><label>PAN Number</label><input type="text" id="em-pan" value="${c.pan||''}" maxlength="9" style="font-family:var(--mono);letter-spacing:1.5px" placeholder="Optional for retail"></div>
+    <div class="field-group"><label>Address</label><input type="text" id="em-address" value="${c.address}"></div>
+    <div class="field-group"><label>Phone</label><input type="text" id="em-phone" value="${c.phone}"></div>
+    <div class="field-group"><label>Type</label><select id="em-type">${typeOpts}</select></div>`;
+  openEditModal('✏️ Edit Customer — ' + c.code, html, () => {
+    const name = document.getElementById('em-name').value.trim();
+    const pan = document.getElementById('em-pan').value.trim();
+    if (!name) { showToast('Name is required.', 'error'); return; }
+    // Duplicate check (excluding self)
+    if (masterCustomers.find((x,i) => i!==idx && x.name.toLowerCase()===name.toLowerCase())) { showToast('⚠ Duplicate customer name!', 'error'); return; }
+    if (pan && masterCustomers.find((x,i) => i!==idx && x.pan && x.pan===pan)) { showToast('⚠ Duplicate PAN No.!', 'error'); return; }
+    masterCustomers[idx].name = name;
+    masterCustomers[idx].pan = pan;
+    masterCustomers[idx].address = document.getElementById('em-address').value.trim();
+    masterCustomers[idx].phone = document.getElementById('em-phone').value.trim();
+    masterCustomers[idx].type = document.getElementById('em-type').value;
+    renderCustomerTable();
+    updateCustomerDropdowns();
+    closeEditModal();
+    showToast('✓ Customer updated.');
+  });
+}
+function deleteCustomer(idx) {
+  const c = masterCustomers[idx];
+  if (!confirm('Delete customer "' + c.name + '"?\nThis cannot be undone.')) return;
+  masterCustomers.splice(idx, 1);
+  renderCustomerTable();
+  updateCustomerDropdowns();
+  showToast('🗑️ Customer deleted.');
+}
+
+// =====================================================================
+// INIT
+// =====================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('pur-date').value = today();
+  document.getElementById('import-duty-box').style.display = 'none';
+  initSalesForm();
+  loadSampleSuppliers();
+  loadSampleCustomers();
+});
+</script>
+</body>
+</html>
